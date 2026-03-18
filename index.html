@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Charity Water Game</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <main class="app">
+        <section class="phone-frame">
+            <header class="top-bar">
+                <img src="img/cw_logo.png" alt="charity water logo" class="logo-horizontal">
+                <h1 id="gameTitle">Barriers & Balance</h1>
+            </header>
+            
+            <section class="stats" aria-label="Player stats">
+                <p id="scoreBadge" class="score-badge">+0 points</p>
+                <div class="stat-row">
+                    <span class="stat-icon" aria-hidden="true">💧</span>
+                    <span class="stat-name">Water</span>
+                    <div class="bar-track" role="progressbar" aria-label="Energy" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+                        <div id="waterFill" class="bar-fill water-fill"></div>
+                    </div>
+                    <span id="waterValue" class="stat-value">100</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-icon" aria-hidden="true">⚡</span>
+                    <span class="stat-name">Energy</span>
+                    <div class="bar-track" role="progressbar" aria-label="Time remaining" aria-valuemin="0" aria-valuemax="360" aria-valuenow="360">
+                        <div id="energyFill" class="bar-fill energy-fill"></div>
+                    </div>
+                    <span id="energyValue" class="stat-value">100</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-icon" aria-hidden="true">🕐</span>
+                    <span class="stat-name">Time</span>
+                    <div class="bar-track" role="progressbar" aria-label="Time remaining" aria-valuemin="0" aria-valuemax="360" aria-valuenow="360">
+                        <div id="timeFill" class="bar-fill time-fill"></div>
+                    </div>
+                    <span id="timeValue" class="stat-value">360</span>
+                </div>
+            </section>
+
+            <section id="storyCard" class="story-card" aria-live="polite">
+                <h2 id="sceneHeading">Loading...</h2>
+                <p id="sceneText">Preparing your first scene.</p>
+                <p id="feedbackText" class="feedback"></p>
+
+                <div class="choices">
+                    <button id="choiceOneBtn" class="pill-btn choice-btn" type="button">Option 1</button>
+                    <button id="choiceTwoBtn" class="pill-btn choice-btn" type="button">Option 2</button>
+                </div>
+
+                <button id="proceedBtn" class="pill-btn proceed-btn hidden" type="button">Proceed</button>
+            </section>
+
+            <!-- Water-filling mini-game: shown instead of story card for the queue scene -->
+            <section id="fillingMinigame" class="filling-minigame hidden" aria-label="Water collection mini-game">
+                <h2 class="filling-title">The Walk Home Begins</h2>
+                <p class="filling-hint">Tap the jerrycan to carry it home!</p>
+                <div class="filling-layout">
+                    <div id="canFillBarTrack" class="fill-bar-track" role="progressbar" aria-label="Jerrycan fill level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                        <div id="canFillBar" class="fill-bar-inner"></div>
+                        <span id="fillPercent" class="fill-percent">0%</span>
+                    </div>
+                    <button id="canBtn" class="can-btn" type="button" aria-label="Tap to fill the jerrycan">
+                        <img src="img/water-can-transparent.png" alt="Water jerrycan" class="can-img">
+                    </button>
+                </div>
+            </section>
+
+            <section id="endingPanel" class="ending-panel hidden" aria-live="polite">
+                <h3>Game Results</h3>
+                <p id="endingSummary"></p>
+                <p class="cta-text">In real life, millions of students should not have to choose between water and education.</p>
+            </section>
+
+        </section>
+    </main>
+    <script src="scenes.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

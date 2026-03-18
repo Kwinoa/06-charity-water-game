@@ -1,0 +1,397 @@
+/* Charity: water Brand Colors
+
+Primary Colors:
+- Yellow:     #FFC907
+- Blue:       #2E9DF7
+
+Secondary Colors:
+- Light Blue: #8BD1CB
+- Green:      #4FCB53
+- Orange:     #FF902A
+- Red:        #F5402C
+- Dark Green: #159A48
+- Pink:       #F16061
+
+*/
+
+:root {
+	--cw-yellow: #ffc907;
+	--cw-blue: #2e9df7;
+	--cw-light-blue: #8bd1cb;
+	--cw-green: #4fcb53;
+	--cw-orange: #ff902a;
+	--cw-red: #f5402c;
+	--cw-dark: #1a1a1a;
+	--cw-sand: #fff7e1;
+	--cw-white: #ffffff;
+	--cw-gray: #a5a5a5;
+}
+
+* {
+	box-sizing: border-box;
+}
+
+body {
+	margin: 0;
+	font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+	background: linear-gradient(180deg, #eff7ff 0%, #fffef8 100%);
+	color: var(--cw-dark);
+}
+
+.app {
+	min-height: 100vh;
+	display: grid;
+	place-items: center;
+	padding: 1rem;
+}
+
+.phone-frame {
+	width: min(100%, 430px);
+	background: var(--cw-sand);
+	border: 2px solid #ece2cc;
+	border-radius: 16px;
+	overflow: hidden;
+	position: relative;
+	box-shadow: 0 14px 30px rgba(20, 20, 20, 0.12);
+}
+
+.top-bar {
+	background: var(--cw-white);
+	display: flex;
+    flex-direction: row;
+	justify-content: space-between;
+	align-items: center;
+	padding: 1rem 1.5rem;
+    text-align: center;
+}
+
+.logo-horizontal {
+	width: 60px;
+	max-width: 50%;
+	height: auto;
+}
+
+h1 {
+	margin: 0;
+	font-family: Georgia, "Times New Roman", serif;
+	font-size: clamp(1.05rem, 4.5vw, 1.35rem);
+}
+
+.score-badge {
+    width: 7.5rem;
+    text-align: center;
+	margin: 0.75rem auto;
+	padding: 0.45rem 0.7rem;
+	border-radius: 10px;
+	background: #f4d460;
+	font-size: 1.05rem;
+	font-weight: 700;
+	white-space: nowrap;
+}
+
+.stats {
+	padding: 0 1rem 1rem;
+	display: grid;
+	gap: 0.65rem;
+}
+
+.stat-row {
+	display: grid;
+	grid-template-columns: 24px 62px 1fr auto;
+	gap: 0.85rem;
+	align-items: center;
+}
+
+.stat-icon {
+	font-size: 1.5rem;
+	line-height: 1;
+}
+
+.stat-name {
+	font-size: 0.9rem;
+	letter-spacing: 0.03em;
+	text-transform: uppercase;
+	font-weight: 700;
+}
+
+.bar-track {
+	height: 20px;
+	border-radius: 999px;
+	overflow: hidden;
+	background: #d6d6d6;
+}
+
+.bar-fill {
+	height: 100%;
+	width: 100%;
+	transition: width 180ms ease;
+}
+
+.water-fill {
+    background: var(--cw-blue);
+}
+
+.energy-fill {
+	background: var(--cw-yellow);
+}
+
+.time-fill {
+	background: var(--cw-gray);
+}
+
+.stat-value {
+	font-weight: 700;
+	min-width: 2.7rem;
+	text-align: right;
+}
+
+.story-card {
+	margin: 0 1rem 1rem;
+	background: var(--cw-yellow);
+	border-radius: 24px;
+	padding: 1rem;
+}
+
+.story-card h2 {
+	margin: 0;
+	font-family: Georgia, "Times New Roman", serif;
+	font-size: 1.25rem;
+}
+
+.story-card p {
+	margin: 0.8rem 0 0;
+	line-height: 1.45;
+	font-size: 0.9rem;
+}
+
+.feedback {
+	font-weight: 700;
+	color: #4f4f4f;
+	min-height: 1.3rem;
+}
+
+.choices {
+	margin-top: 1rem;
+	display: flex;
+	gap: 0.6rem;
+}
+
+.pill-btn {
+	border: none;
+	border-radius: 12px;
+	padding: 0.7rem 0.95rem;
+	font-size: 1rem;
+	font-weight: 700;
+	cursor: pointer;
+}
+
+.choice-btn {
+	flex: 1;
+	background: #fff7e1;
+	color: #77a8bb;
+}
+
+.choice-btn:hover {
+	background: #e5e3f8;
+}
+
+.choice-btn:disabled {
+	background: #d1d1d1;
+	color: #6e6e6e;
+	cursor: not-allowed;
+}
+
+.proceed-btn {
+	margin-top: 0.8rem;
+	width: 100%;
+	background: #1a1a1a;
+	color: #fff;
+}
+
+.proceed-btn:hover {
+	background: #333;
+}
+
+.ending-panel {
+	margin: 0 1rem 1rem;
+	border-radius: 20px;
+	padding: 1rem;
+	background: #c6f4cd;
+}
+
+.ending-panel h3 {
+	margin: 0;
+	font-family: Georgia, "Times New Roman", serif;
+	font-size: 1.35rem;
+}
+
+.ending-panel p {
+	margin: 0.7rem 0 0;
+	line-height: 1.4;
+	font-size: 0.88rem;
+}
+
+.cta-text {
+	font-weight: 700;
+}
+
+.jerrycan-art {
+	position: absolute;
+	width: 80px;
+	left: 8px;
+	bottom: 8px;
+	opacity: 0.9;
+	pointer-events: none;
+}
+
+.hidden {
+	display: none;
+}
+
+/* ── Water-filling mini-game ─────────────────────────────── */
+.filling-minigame {
+	margin: 0 1rem 1rem;
+	background: var(--cw-gray);
+	border-radius: 24px;
+	padding: 1.2rem 1rem 1.4rem;
+	text-align: center;
+}
+
+.filling-title {
+	margin: 0;
+	font-family: Georgia, "Times New Roman", serif;
+	font-size: 1.25rem;
+}
+
+.filling-hint {
+	margin: 0.4rem 0 1.1rem;
+	font-size: 0.9rem;
+	color: #4f4f4f;
+}
+
+/* Row: vertical bar on the left, can button on the right */
+.filling-layout {
+	display: flex;
+	justify-content: center;
+	align-items: flex-end;
+	gap: 1.8rem;
+}
+
+/* Vertical progress bar */
+.fill-bar-track {
+	position: relative;
+	width: 36px;
+	height: 190px;
+	background: rgba(0, 0, 0, 0.12);
+	border-radius: 999px;
+	overflow: hidden;
+}
+
+.fill-bar-inner {
+	position: absolute;
+	bottom: 0;
+	left: 0;
+	width: 100%;
+	height: 0%;
+	background: var(--cw-blue);
+	border-radius: 0 0 999px 999px;
+	transition: height 120ms ease, background 200ms ease;
+}
+
+/* Percentage label — centred over the track */
+.fill-percent {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -50%);
+	font-size: 0.62rem;
+	font-weight: 700;
+	color: var(--cw-dark);
+	pointer-events: none;
+	white-space: nowrap;
+}
+
+/* Clickable can */
+.can-btn {
+	background: none;
+	border: none;
+	cursor: pointer;
+	padding: 0;
+	border-radius: 12px;
+	outline: none;
+	-webkit-tap-highlight-color: transparent;
+	user-select: none;
+}
+
+.can-btn:disabled {
+	cursor: default;
+}
+
+.can-img {
+	width: 120px;
+	height: auto;
+	display: block;
+	-webkit-user-drag: none;
+	pointer-events: none;
+}
+
+/* Brief tap animation triggered by JS */
+@keyframes can-tap {
+	0%   { transform: scale(1) rotate(0deg); }
+	25%  { transform: scale(0.91) rotate(-7deg); }
+	75%  { transform: scale(0.96) rotate(4deg); }
+	100% { transform: scale(1) rotate(0deg); }
+}
+
+.can-btn.tapping {
+	animation: can-tap 180ms ease;
+}
+
+/* On very small screens, hide stat bar labels and keep only the emoji icons */
+@media (max-width: 380px) {
+	.stat-name {
+		display: none;
+	}
+
+	.stat-row {
+		grid-template-columns: 24px 1fr auto;
+	}
+}
+
+@media (min-width: 900px) {
+	.phone-frame {
+		width: min(95vw, 980px);
+		display: grid;
+		grid-template-columns: 1fr;
+		grid-template-areas:
+			"top"
+			"stats"
+			"story"
+			"ending";
+		gap: 0;
+	}
+
+	.top-bar {
+		grid-area: top;
+	}
+
+	.stats {
+		grid-area: stats;
+		padding-top: 1rem;
+	}
+
+	.story-card {
+		grid-area: story;
+	}
+
+	.ending-panel {
+		grid-area: ending;
+	}
+
+	.jerrycan-art {
+		width: 96px;
+		right: 16px;
+		left: auto;
+		bottom: 10px;
+	}
+}
