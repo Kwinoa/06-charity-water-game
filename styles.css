@@ -33,7 +33,7 @@ Secondary Colors:
 
 body {
 	margin: 0;
-	font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+	font-family: "Proxima Nova", sans-serif;
 	background: linear-gradient(180deg, #eff7ff 0%, #fffef8 100%);
 	color: var(--cw-dark);
 }
@@ -45,8 +45,58 @@ body {
 	padding: 1rem;
 }
 
+.home-screen {
+	width: min(100%, 430px);
+	min-height: 760px;
+	background: var(--cw-sand);
+	border: 2px solid #ece2cc;
+	border-radius: 16px;
+	padding: 1.5rem;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	text-align: center;
+	box-shadow: 0 14px 30px rgba(20, 20, 20, 0.12);
+}
+
+.home-logo {
+	width: 128px;
+	height: auto;
+	display: block;
+	margin: 0 auto;
+}
+
+.home-title {
+	margin: 0.8rem 0 0;
+	font-size: clamp(1.4rem, 5vw, 1.8rem);
+	font-weight: 700;
+}
+
+.home-text {
+	margin: 0.5rem 0 1.1rem;
+	font-size: 0.98rem;
+	color: #3f3f3f;
+}
+
+.difficulty-options {
+	display: grid;
+	gap: 0.7rem;
+}
+
+.difficulty-btn {
+	width: min(80%, 400px);
+	margin: 0 auto;
+	background: var(--cw-blue);
+	color: var(--cw-white);
+}
+
+.difficulty-btn:hover {
+	background: #2386d6;
+}
+
 .phone-frame {
 	width: min(100%, 430px);
+	min-height: 760px;
 	background: var(--cw-sand);
 	border: 2px solid #ece2cc;
 	border-radius: 16px;
@@ -73,8 +123,9 @@ body {
 
 h1 {
 	margin: 0;
-	font-family: Georgia, "Times New Roman", serif;
+	font-family: "Proxima Nova", sans-serif;
 	font-size: clamp(1.05rem, 4.5vw, 1.35rem);
+	font-weight: 700;
 }
 
 .score-badge {
@@ -154,8 +205,9 @@ h1 {
 
 .story-card h2 {
 	margin: 0;
-	font-family: Georgia, "Times New Roman", serif;
+	font-family: "Proxima Nova", sans-serif;
 	font-size: 1.25rem;
+	font-weight: 700;
 }
 
 .story-card p {
@@ -221,8 +273,9 @@ h1 {
 
 .ending-panel h3 {
 	margin: 0;
-	font-family: Georgia, "Times New Roman", serif;
+	font-family: "Proxima Nova", sans-serif;
 	font-size: 1.35rem;
+	font-weight: 700;
 }
 
 .ending-panel p {
@@ -231,13 +284,17 @@ h1 {
 	font-size: 0.88rem;
 }
 
+.ending-panel #restartBtn {
+	margin-top: 0.9rem;
+}
+
 .cta-text {
 	font-weight: 700;
 }
 
 .jerrycan-art {
 	position: absolute;
-	width: 80px;
+	width: 120px;
 	left: 8px;
 	bottom: 8px;
 	opacity: 0.9;
@@ -245,7 +302,53 @@ h1 {
 }
 
 .hidden {
-	display: none;
+	display: none !important;
+}
+
+/* ── Footer ────────────────────────────────────────────── */
+.site-footer {
+	padding: 1.5rem;
+	text-align: center;
+	background: var(--cw-white);
+	border-top: 1px solid #ece2cc;
+	font-size: 0.9rem;
+}
+
+.site-footer p {
+	margin: 0;
+}
+
+.site-footer a {
+	color: var(--cw-blue);
+	text-decoration: none;
+	font-weight: 700;
+}
+
+.site-footer a:hover {
+	text-decoration: underline;
+}
+
+.footer-links {
+	margin-top: 0.8rem;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	gap: 0.8rem;
+}
+
+.footer-links a {
+	color: var(--cw-blue);
+	text-decoration: none;
+	font-weight: 700;
+	font-size: 0.9rem;
+}
+
+.footer-links a:hover {
+	text-decoration: underline;
+}
+
+.link-separator {
+	color: #d1d1d1;
 }
 
 /* ── Water-filling mini-game ─────────────────────────────── */
@@ -259,8 +362,9 @@ h1 {
 
 .filling-title {
 	margin: 0;
-	font-family: Georgia, "Times New Roman", serif;
+	font-family: "Proxima Nova", sans-serif;
 	font-size: 1.25rem;
+	font-weight: 700;
 }
 
 .filling-hint {
@@ -274,7 +378,6 @@ h1 {
 	display: flex;
 	justify-content: center;
 	align-items: flex-end;
-	gap: 1.8rem;
 }
 
 /* Vertical progress bar */
@@ -328,7 +431,7 @@ h1 {
 }
 
 .can-img {
-	width: 120px;
+	width: 200px;
 	height: auto;
 	display: block;
 	-webkit-user-drag: none;
@@ -359,8 +462,14 @@ h1 {
 }
 
 @media (min-width: 900px) {
+	.home-screen {
+		width: min(95vw, 980px);
+		min-height: 760px;
+	}
+
 	.phone-frame {
 		width: min(95vw, 980px);
+		min-height: 760px;
 		display: grid;
 		grid-template-columns: 1fr;
 		grid-template-areas:

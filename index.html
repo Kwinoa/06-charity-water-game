@@ -4,11 +4,23 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Charity Water Game</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Proxima+Nova:wght@400;700&display=swap">
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
     <main class="app">
-        <section class="phone-frame">
+        <section id="homeScreen" class="home-screen" aria-label="Game home screen">
+            <img src="img/cw_logo.png" alt="charity water logo" class="home-logo">
+            <h1 class="home-title">Barriers & Balance</h1>
+            <p class="home-text">Choose a level to begin.</p>
+            <div class="difficulty-options">
+                <button id="easyBtn" class="pill-btn difficulty-btn" type="button">Easy</button>
+                <button id="mediumBtn" class="pill-btn difficulty-btn" type="button">Medium</button>
+                <button id="hardBtn" class="pill-btn difficulty-btn" type="button">Hard</button>
+            </div>
+        </section>
+
+        <section id="gameScreen" class="phone-frame hidden">
             <header class="top-bar">
                 <img src="img/cw_logo.png" alt="charity water logo" class="logo-horizontal">
                 <h1 id="gameTitle">Barriers & Balance</h1>
@@ -55,29 +67,25 @@
                 <button id="proceedBtn" class="pill-btn proceed-btn hidden" type="button">Proceed</button>
             </section>
 
-            <!-- Water-filling mini-game: shown instead of story card for the queue scene -->
-            <section id="fillingMinigame" class="filling-minigame hidden" aria-label="Water collection mini-game">
-                <h2 class="filling-title">The Walk Home Begins</h2>
-                <p class="filling-hint">Tap the jerrycan to carry it home!</p>
-                <div class="filling-layout">
-                    <div id="canFillBarTrack" class="fill-bar-track" role="progressbar" aria-label="Jerrycan fill level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-                        <div id="canFillBar" class="fill-bar-inner"></div>
-                        <span id="fillPercent" class="fill-percent">0%</span>
-                    </div>
-                    <button id="canBtn" class="can-btn" type="button" aria-label="Tap to fill the jerrycan">
-                        <img src="img/water-can-transparent.png" alt="Water jerrycan" class="can-img">
-                    </button>
-                </div>
-            </section>
-
             <section id="endingPanel" class="ending-panel hidden" aria-live="polite">
                 <h3>Game Results</h3>
                 <p id="endingSummary"></p>
                 <p class="cta-text">In real life, millions of students should not have to choose between water and education.</p>
+                <button id="restartBtn" class="pill-btn proceed-btn hidden" type="button">Restart from Home</button>
             </section>
 
         </section>
     </main>
+    
+    <footer class="site-footer">
+        <p>Learn more at <a href="https://www.charitywater.org/main" target="_blank" rel="noopener noreferrer">charitywater.org</a></p>
+        <div class="footer-links">
+            <a href="https://www.charitywater.org/donate/the-spring" target="_blank" rel="noopener noreferrer">Donate Monthly</a>
+            <span class="link-separator">•</span>
+            <a href="https://www.charitywater.org/fundraise" target="_blank" rel="noopener noreferrer">Start a Fundraiser</a>
+        </div>
+    </footer>
+    
     <script src="scenes.js"></script>
     <script src="script.js"></script>
 </body>

@@ -15,6 +15,11 @@ const gameState = {
 const sceneHeadingElement = document.getElementById("sceneHeading");
 const sceneTextElement = document.getElementById("sceneText");
 const feedbackTextElement = document.getElementById("feedbackText");
+const homeScreenElement = document.getElementById("homeScreen");
+const gameScreenElement = document.getElementById("gameScreen");
+const easyButton = document.getElementById("easyBtn");
+const mediumButton = document.getElementById("mediumBtn");
+const hardButton = document.getElementById("hardBtn");
 
 const choiceOneButton = document.getElementById("choiceOneBtn");
 const choiceTwoButton = document.getElementById("choiceTwoBtn");
@@ -32,23 +37,208 @@ const timeFillElement = document.getElementById("timeFill");
 const endingPanelElement = document.getElementById("endingPanel");
 const endingSummaryElement = document.getElementById("endingSummary");
 
-// Mini-game elements (water-filling interaction on the return_trip scene).
+// Minigame elements (water-filling interaction on the return_trip scene).
 const storyCardElement = document.getElementById("storyCard");
-const fillingMinigameElement = document.getElementById("fillingMinigame");
-const canFillBarTrack = document.getElementById("canFillBarTrack");
-const canFillBarInner = document.getElementById("canFillBar");
-const fillPercentElement = document.getElementById("fillPercent");
-const canButton = document.getElementById("canBtn");
 
 // Number of taps needed to fill the jerrycan.
 const CLICKS_NEEDED = 20;
 
 // Holds the active click listener so we can cleanly remove it when resetting.
 let canClickHandler = null;
+let fillingMinigameElement = null;
 
 let isShowingResult = false;
 let pendingNextSceneId = null;
-const scenes = window.scenes || [];
+let selectedDifficulty = "";
+const baseScenes = window.scenes || [];
+let scenes = [];
+
+const difficultyRules = {
+	easy: {
+		minTimeToGraduate: 0,
+		minWaterToStayHealthy: 0,
+		minEnergyToStayHealthy: 0
+	},
+	medium: {
+		minTimeToGraduate: 120,
+		minWaterToStayHealthy: 35,
+		minEnergyToStayHealthy: 25
+	},
+	hard: {
+		minTimeToGraduate: 180,
+		minWaterToStayHealthy: 45,
+		minEnergyToStayHealthy: 35
+	}
+};
+
+const extraScenes = {
+	market_delay: {
+		id: "market_delay",
+		title: "Market Road Delay",
+		text: "A delivery truck has blocked the narrow market road. Students and water carriers are squeezing through one by one. You can wait safely in line or try a rough side path through thorn bushes.",
+		choices: [
+			{
+				text: "Wait patiently in line.",
+				consequence: (state) => {
+					updateTime(state, -25);
+					updateEnergy(state, -6);
+					updateScore(state, 8);
+					return "You wait your turn and avoid injury, but the delay costs you precious study time.";
+				},
+				nextSceneId: "study_group"
+			},
+			{
+				text: "Take the thorny side path.",
+				consequence: (state) => {
+					updateTime(state, -12);
+					updateEnergy(state, -14);
+					updateWater(state, -6);
+					updateScore(state, 7);
+					return "You move faster, but the uneven ground drains your strength and some water spills.";
+				},
+				nextSceneId: "study_group"
+			}
+		]
+	},
+	meal_choice: {
+		id: "meal_choice",
+		title: "Food or Fast Revision",
+		text: "At home, your stomach growls. You can eat a proper meal before studying, or skip food to save time and jump straight into your notes.",
+		choices: [
+			{
+				text: "Eat first, then study.",
+				consequence: (state) => {
+					updateTime(state, -20);
+					updateEnergy(state, 10);
+					updateScore(state, 10);
+					return "You lose some minutes, but food gives your body the fuel to keep going.";
+				},
+				nextSceneId: "final_push"
+			},
+			{
+				text: "Skip food and revise now.",
+				consequence: (state) => {
+					updateTime(state, -5);
+					updateEnergy(state, -12);
+					updateScore(state, 11);
+					return "You gain extra revision time now, but your body starts to run on empty.";
+				},
+				nextSceneId: "final_push"
+			}
+		]
+	},
+	clinic_stop: {
+		id: "clinic_stop",
+		title: "Unexpected Clinic Stop",
+		text: "Your little brother starts coughing hard on the way. The clinic is nearby, but stopping means losing more time before the exam.",
+		choices: [
+			{
+				text: "Stop at the clinic quickly.",
+				consequence: (state) => {
+					updateTime(state, -28);
+					updateEnergy(state, -6);
+					updateScore(state, 12);
+					return "You stop for basic care and leave with peace of mind, but your schedule tightens.";
+				},
+				nextSceneId: "ending"
+			},
+			{
+				text: "Keep going and monitor at home.",
+				consequence: (state) => {
+					updateTime(state, -10);
+					updateEnergy(state, -10);
+					updateScore(state, 8);
+					return "You save time, but the stress follows you and your concentration drops.";
+				},
+				nextSceneId: "ending"
+			}
+		]
+	}
+};
+
+function cloneScene(scene) {
+	return {
+		...scene,
+		choices: scene.choices.map((choice) => ({ ...choice }))
+	};
+}
+
+function rerouteScene(sceneMap, sceneId, nextSceneId) {
+	const targetScene = sceneMap.get(sceneId);
+
+	if (!targetScene) {
+		return;
+	}
+
+	targetScene.choices.forEach((choice) => {
+		choice.nextSceneId = nextSceneId;
+	});
+}
+
+function buildScenesForDifficulty(level) {
+	const normalizedLevel = difficultyRules[level] ? level : "easy";
+	const builtScenes = baseScenes.map(cloneScene);
+
+	if (normalizedLevel === "easy") {
+		return builtScenes;
+	}
+
+	const sceneMap = new Map();
+	builtScenes.forEach((scene) => {
+		sceneMap.set(scene.id, scene);
+	});
+
+	const mediumExtras = [cloneScene(extraScenes.market_delay), cloneScene(extraScenes.meal_choice)];
+	rerouteScene(sceneMap, "village_path", "market_delay");
+	mediumExtras[0].choices.forEach((choice) => {
+		choice.nextSceneId = "meal_choice";
+	});
+	mediumExtras[1].choices.forEach((choice) => {
+		choice.nextSceneId = "study_group";
+	});
+	builtScenes.push(...mediumExtras);
+
+	if (normalizedLevel === "hard") {
+		const hardExtra = cloneScene(extraScenes.clinic_stop);
+		rerouteScene(sceneMap, "final_push", "clinic_stop");
+		hardExtra.choices.forEach((choice) => {
+			choice.nextSceneId = "ending";
+		});
+		builtScenes.push(hardExtra);
+	}
+
+	return builtScenes;
+}
+
+function getDifficultyRule() {
+	return difficultyRules[selectedDifficulty] || difficultyRules.easy;
+}
+
+function getFailureReason() {
+	if (gameState.energy <= 0) {
+		return "You ran out of energy and became too sick to continue school this term.";
+	}
+
+	if (gameState.timeRemaining <= 0) {
+		return "You ran out of time and missed your exam, so you could not graduate this year.";
+	}
+
+	const activeRule = getDifficultyRule();
+
+	if (selectedDifficulty !== "easy" && gameState.timeRemaining < activeRule.minTimeToGraduate) {
+		return "You lost too much time managing water needs and could not reach the graduation requirements.";
+	}
+
+	if (selectedDifficulty !== "easy" && gameState.waterQuality < activeRule.minWaterToStayHealthy) {
+		return "Your water quality dropped too low, and water-related illness kept you out of class.";
+	}
+
+	if (selectedDifficulty !== "easy" && gameState.energy < activeRule.minEnergyToStayHealthy) {
+		return "Your energy dropped too low, and you became too sick and exhausted to keep up with school.";
+	}
+
+	return "";
+}
 
 function clamp(value, min, max) {
 	return Math.min(Math.max(value, min), max);
@@ -140,21 +330,49 @@ function setChoiceButtonsDisabled(isDisabled) {
 }
 
 // Shows the water-filling mini-game and waits for the player to tap the can.
-// Once the can is full the mini-game hides itself and the story card appears
-// with the normal choices for the return_trip scene.
+// Once the can is full the mini-game is removed from the DOM and the story card
+// reappears with the normal choices for the return_trip scene.
 function startFillingMinigame() {
 	let clickCount = 0;
 
-	// Reset the bar and label to empty.
-	canFillBarInner.style.height = "0%";
-	canFillBarInner.style.background = "var(--cw-blue)";
-	fillPercentElement.textContent = "0%";
-	canFillBarTrack.setAttribute("aria-valuenow", "0");
+	// Create the minigame container element
+	fillingMinigameElement = document.createElement("section");
+	fillingMinigameElement.className = "filling-minigame";
+	fillingMinigameElement.setAttribute("aria-label", "Water collection mini-game");
+
+	// Build the minigame HTML structure
+	fillingMinigameElement.innerHTML = `
+		<h2 class="filling-title">The Walk Home Begins</h2>
+		<p class="filling-hint">Tap the jerrycan to fill it up!</p>
+		<div class="filling-layout">
+			<div id="canFillBarTrack" class="fill-bar-track" role="progressbar" aria-label="Jerrycan fill level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+				<div id="canFillBar" class="fill-bar-inner"></div>
+				<span id="fillPercent" class="fill-percent">0%</span>
+			</div>
+			<button id="canBtn" class="can-btn" type="button" aria-label="Tap to fill the jerrycan">
+				<img src="img/water-can-transparent.png" alt="Water jerrycan" class="can-img">
+			</button>
+		</div>
+	`;
+
+	// Get references to the elements within the minigame
+	const canFillBarTrack = fillingMinigameElement.querySelector("#canFillBarTrack");
+	const canFillBarInner = fillingMinigameElement.querySelector("#canFillBar");
+	const fillPercentElement = fillingMinigameElement.querySelector("#fillPercent");
+	const canButton = fillingMinigameElement.querySelector("#canBtn");
+
+	// Hide the story card and add the minigame to the DOM
+	storyCardElement.classList.add("hidden");
+	const phoneFrame = document.querySelector(".phone-frame");
+	phoneFrame.insertBefore(fillingMinigameElement, storyCardElement);
+
+	// Set the button to be active
 	canButton.disabled = false;
 
 	// Remove any leftover listener from a previous run.
 	if (canClickHandler) {
-		canButton.removeEventListener("click", canClickHandler);
+		// This shouldn't happen, but safety first
+		canClickHandler = null;
 	}
 
 	canClickHandler = function () {
@@ -180,9 +398,14 @@ function startFillingMinigame() {
 			canButton.removeEventListener("click", canClickHandler);
 			canClickHandler = null;
 
-			// Short pause so the player sees the full bar, then reveal choices.
+			// Short pause so the player sees the full bar, then remove the minigame
+			// and show the story card again.
 			setTimeout(() => {
-				fillingMinigameElement.classList.add("hidden");
+				// Remove the minigame element from the DOM entirely
+				fillingMinigameElement.remove();
+				fillingMinigameElement = null;
+
+				// Show the story card and reset its display
 				storyCardElement.classList.remove("hidden");
 			}, 700);
 		}
@@ -213,23 +436,24 @@ function renderScene() {
 	proceedButton.classList.add("hidden");
 	pendingNextSceneId = null;
 
-	// For the return_trip scene, hide the story card and show the filling mini-game.
-	// Once the player fills the can the mini-game reveals the story card + choices.
+	// For the return_trip scene, trigger the filling mini-game dynamically.
+	// Once the player fills the can, the minigame is removed from the DOM
+	// and the story card reappears with the normal choices.
 	if (currentScene.id === "return_trip") {
 		storyCardElement.classList.add("hidden");
-		fillingMinigameElement.classList.remove("hidden");
 		startFillingMinigame();
 	} else {
 		storyCardElement.classList.remove("hidden");
-		fillingMinigameElement.classList.add("hidden");
 	}
 
 	if (currentScene.id === "ending") {
 		endingPanelElement.classList.remove("hidden");
 		endingSummaryElement.textContent = getEndingSummary();
+		restartButton.classList.add("hidden");
 	} else {
 		endingPanelElement.classList.add("hidden");
 		endingSummaryElement.textContent = "";
+		restartButton.classList.add("hidden");
 	}
 
 	updateStats();
@@ -246,6 +470,7 @@ function showGameOver(reason) {
 
 	endingPanelElement.classList.remove("hidden");
 	endingSummaryElement.textContent = getEndingSummary();
+	restartButton.classList.remove("hidden");
 
 	setChoiceButtonsDisabled(true);
 	updateStats();
@@ -288,13 +513,20 @@ function proceedAfterResult() {
 	isShowingResult = false;
 	proceedButton.classList.add("hidden");
 
-	if (gameState.energy <= 0) {
-		showGameOver("You had no energy left to continue to your exam.");
+	if (pendingNextSceneId === "home") {
+		returnToHomeScreen();
 		return;
 	}
 
-	if (gameState.timeRemaining <= 0) {
-		showGameOver("You ran out of time and missed your exam.");
+	if (pendingNextSceneId === "restart") {
+		restartCurrentDifficulty();
+		return;
+	}
+
+	const failureReason = getFailureReason();
+
+	if (failureReason) {
+		showGameOver(failureReason);
 		return;
 	}
 
@@ -318,6 +550,24 @@ function resetGame(state) {
 	state.feedback = "A new day begins.";
 }
 
+function returnToHomeScreen() {
+	resetGame(gameState);
+	isShowingResult = false;
+	pendingNextSceneId = null;
+	proceedButton.classList.add("hidden");
+	endingPanelElement.classList.add("hidden");
+	endingSummaryElement.textContent = "";
+	restartButton.classList.add("hidden");
+	homeScreenElement.classList.remove("hidden");
+	gameScreenElement.classList.add("hidden");
+}
+
+function restartCurrentDifficulty() {
+	resetGame(gameState);
+	scenes = buildScenesForDifficulty(selectedDifficulty);
+	initializeGame();
+}
+
 function initializeGame() {
 	if (!Array.isArray(scenes) || scenes.length === 0) {
 		sceneHeadingElement.textContent = "Scene Missing";
@@ -335,6 +585,16 @@ function initializeGame() {
 	renderScene();
 }
 
+function startGameFromHome(difficultyLevel) {
+	selectedDifficulty = difficultyLevel;
+	scenes = buildScenesForDifficulty(selectedDifficulty);
+
+	// Show the game screen only after a difficulty is selected.
+	homeScreenElement.classList.add("hidden");
+	gameScreenElement.classList.remove("hidden");
+	initializeGame();
+}
+
 choiceOneButton.addEventListener("click", () => {
 	handleChoice(0);
 });
@@ -347,4 +607,18 @@ proceedButton.addEventListener("click", () => {
 	proceedAfterResult();
 });
 
-initializeGame();
+restartButton.addEventListener("click", () => {
+	returnToHomeScreen();
+});
+
+easyButton.addEventListener("click", () => {
+	startGameFromHome("easy");
+});
+
+mediumButton.addEventListener("click", () => {
+	startGameFromHome("medium");
+});
+
+hardButton.addEventListener("click", () => {
+	startGameFromHome("hard");
+});

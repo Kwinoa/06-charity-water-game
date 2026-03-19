@@ -174,19 +174,17 @@ window.scenes = [
 		choices: [
 			{
 				text: "Play again with a different path.",
-				consequence: (state) => {
-					resetGame(state);
-					return "A new day begins.";
+				consequence: () => {
+					return "Choose a difficulty to start a new path.";
 				},
-				nextSceneId: "intro"
+				nextSceneId: "home"
 			},
 			{
 				text: "Try to beat your score.",
-				consequence: (state) => {
-					resetGame(state);
-					return "Can you make better choices this time?";
+				consequence: () => {
+					return "Restarting this level.";
 				},
-				nextSceneId: "intro"
+				nextSceneId: "restart"
 			}
 		]
 	}
